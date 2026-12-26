@@ -1,0 +1,348 @@
+Lean (version 4.24.0, arm64-apple-darwin23.6.0, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+mathlib v4.24.0 f897ebcf72cd16f89ab4577d0c826cd14afaafc7
+a357712477d746b22af60c1c27112788fe45c42f13afcab44f6d6a8758af208e  Operators.lean
+def UnitRuns.Inverse.run : ℂ → ℂ → UnitRuns.Inverse.Op → UnitRuns.Inverse.Op :=
+fun a b T => (∑' (n : ℕ), (-a • T) ^ n) * (a • T + b • (T * T))
+def UnitRuns.Inverse.critical : UnitRuns.Inverse.Op :=
+UnitRuns.Inverse.kernel (1 / 4) (1 / 6)
+def UnitRuns.Inverse.family : ℂ × ℂ → UnitRuns.Inverse.Op :=
+fun p => UnitRuns.Inverse.kernel (UnitRuns.Symbol.paramA p.1 p.2) (UnitRuns.Symbol.paramB p.1 p.2)
+def UnitRuns.Inverse.Controlled : UnitRuns.Inverse.Op → (ℕ → ℝ) → (ℕ → ℝ) → Prop :=
+fun T K β =>
+  Set.BijOn ⇑T {f | UnitRuns.Inverse.Rapid f} {f | UnitRuns.Inverse.Rapid f} ∧
+    ∃ S,
+      (∀ (g : ↥UnitRuns.Inverse.Space), T (S g) = g) ∧
+        (∀ (f : ↥UnitRuns.Inverse.Space), S (T f) = f) ∧
+          ‖S‖ ≤ 2 ∧
+            (∀ (m : ℕ) (g : ↥UnitRuns.Inverse.Space) (C : ℝ),
+                UnitRuns.Inverse.Bound m g C → UnitRuns.Inverse.Bound m (S g) (UnitRuns.Inverse.factor K β m * C)) ∧
+              ∀ (g : ↥UnitRuns.Inverse.Space), UnitRuns.Inverse.Rapid g → UnitRuns.Inverse.Rapid (S g)
+structure UnitRuns.Inverse.TopData.{u_1} (I : Type u_1) (v e : UnitRuns.Lattice.Grid) : Type u_1
+number of parameters: 3
+fields:
+  UnitRuns.Inverse.TopData.T : I → UnitRuns.Lattice.Grid
+  UnitRuns.Inverse.TopData.Q : I → ℝ
+  UnitRuns.Inverse.TopData.top : ℕ → UnitRuns.Lattice.Grid → UnitRuns.Lattice.Grid
+  UnitRuns.Inverse.TopData.κ : ℝ
+  UnitRuns.Inverse.TopData.nz : self.κ ≠ 0
+  UnitRuns.Inverse.TopData.seed : I
+  UnitRuns.Inverse.TopData.nonzero : self.Q self.seed ≠ 0
+  UnitRuns.Inverse.TopData.src : I
+  UnitRuns.Inverse.TopData.hit : self.T self.src = e
+  UnitRuns.Inverse.TopData.col : I
+  UnitRuns.Inverse.TopData.origin : self.T self.col = UnitRuns.Inverse.impulse
+  UnitRuns.Inverse.TopData.first : ∀ (u : I) (z : UnitRuns.Lattice.Site),
+      self.top 0 (self.T u) z = self.κ * v z * self.Q u
+  UnitRuns.Inverse.TopData.next : ∀ (n : ℕ) (u : I) (z : UnitRuns.Lattice.Site),
+      self.top (n + 1) (self.T u) z = -self.κ * self.top n e z * self.Q u
+  UnitRuns.Inverse.TopData.symmetry : ∀ (u : I),
+      self.top 0 (self.T u) (0, 0) =
+        UnitRuns.Lattice.pair (UnitRuns.Lattice.reflect (self.top 0 UnitRuns.Inverse.impulse)) (self.T u)
+constructor:
+  UnitRuns.Inverse.TopData.mk.{u_1} {I : Type u_1} {v e : UnitRuns.Lattice.Grid} (T : I → UnitRuns.Lattice.Grid)
+    (Q : I → ℝ) (top : ℕ → UnitRuns.Lattice.Grid → UnitRuns.Lattice.Grid) (κ : ℝ) (nz : κ ≠ 0) (seed : I)
+    (nonzero : Q seed ≠ 0) (src : I) (hit : T src = e) (col : I) (origin : T col = UnitRuns.Inverse.impulse)
+    (first : ∀ (u : I) (z : UnitRuns.Lattice.Site), top 0 (T u) z = κ * v z * Q u)
+    (next : ∀ (n : ℕ) (u : I) (z : UnitRuns.Lattice.Site), top (n + 1) (T u) z = -κ * top n e z * Q u)
+    (symmetry :
+      ∀ (u : I),
+        top 0 (T u) (0, 0) = UnitRuns.Lattice.pair (UnitRuns.Lattice.reflect (top 0 UnitRuns.Inverse.impulse)) (T u)) :
+    UnitRuns.Inverse.TopData I v e
+UnitRuns.Symbol.fourier_bound :
+  ∀ᶠ (p : ℂ × ℂ) in 𝓝 (0, 0),
+    |p.1.arg| ≤ Real.pi / 3 →
+      ∀ (x y z : ℝ),
+        UnitRuns.Symbol.wave (x + y + z) = 1 →
+          7 / 60 * (‖p.1‖ + (1 - Real.cos x + (1 - Real.cos y) + (1 - Real.cos z))) ≤
+            (UnitRuns.Symbol.symbol (UnitRuns.Symbol.paramA p.1 p.2) (UnitRuns.Symbol.paramB p.1 p.2)
+                (UnitRuns.Symbol.wave x) (UnitRuns.Symbol.wave y) (UnitRuns.Symbol.wave z)).re
+UnitRuns.Inverse.critical_walk.{u_1} {V : Type u_1} [NormedAddCommGroup V] [InnerProductSpace ℂ V] {T U W : V →L[ℂ] V}
+  [CompleteSpace V] {Y Z F : V →L[ℂ] V} (ht : ‖T‖ ≤ 1) (hu : ‖U‖ ≤ 1) (hw : ‖W‖ ≤ 1)
+  (cycle : ∀ (x : V), W (U (T x)) = x) (hy : UnitRuns.Inverse.RunStep (1 / 4) (1 / 6) T Y)
+  (hz : UnitRuns.Inverse.RunStep (1 / 4) (1 / 6) U Z) (hf : UnitRuns.Inverse.RunStep (1 / 4) (1 / 6) W F) (x : V) :
+  2 * UnitRuns.Inverse.totalCost T U W x ≤ 9 * UnitRuns.Inverse.Energy (UnitRuns.Inverse.walk Y Z F) x
+UnitRuns.Inverse.forward_energy {h e : UnitRuns.Lattice.Grid} {x : ↥UnitRuns.Inverse.Space} (hh : UnitRuns.Lattice.Sq h)
+  (hx : ∀ (z : UnitRuns.Inverse.Site), ↑x z = ↑(UnitRuns.Lattice.reflect h z))
+  (he : ∀ (z : UnitRuns.Inverse.Site), ↑(UnitRuns.Inverse.critical x) z = ↑(UnitRuns.Lattice.reflect e z)) :
+  UnitRuns.Lattice.energy h ≤ 9 * UnitRuns.Lattice.pair h e
+UnitRuns.Inverse.critical_injective : Function.Injective ⇑UnitRuns.Inverse.critical
+UnitRuns.Inverse.family_bound :
+  ∀ᶠ (p : ℂ × ℂ) in 𝓝 (0, 0),
+    |p.1.arg| ≤ Real.pi / 3 →
+      (∀ (x : ↥UnitRuns.Inverse.Space),
+          3 / 10 * ‖p.1‖ * ‖x‖ ^ 2 + UnitRuns.Inverse.dirichlet x / 24 ≤
+            UnitRuns.Inverse.Energy (UnitRuns.Inverse.family p) x) ∧
+        (p.1 ≠ 0 →
+          ∃ S,
+            (∀ (g : ↥UnitRuns.Inverse.Space), (UnitRuns.Inverse.family p) (S g) = g) ∧
+              (∀ (f : ↥UnitRuns.Inverse.Space), S ((UnitRuns.Inverse.family p) f) = f) ∧ ‖S‖ ≤ (3 / 10 * ‖p.1‖)⁻¹)
+UnitRuns.Inverse.kernel_tail {a b : ℂ} (ha : ‖a‖ ≤ 1 / 2) (hb : ‖b‖ ≤ 1) (n : ℕ) (x y : UnitRuns.Inverse.Site)
+  (far : n = 0 ∨ 2 * ↑n + 2 < UnitRuns.Schur.dist₁ x y) :
+  ‖UnitRuns.Schur.entry (UnitRuns.Inverse.kernel a b) x y‖ ≤ 10 * (1 / 2) ^ n
+UnitRuns.Inverse.family_decay :
+  ∀ᶠ (p : ℂ × ℂ) in 𝓝 (0, 0),
+    UnitRuns.Inverse.Decay (UnitRuns.Inverse.family p) fun m => UnitRuns.Inverse.moment (m + 5)
+UnitRuns.Inverse.cutoff_inverse :
+  ∀ᶠ (p : ℂ × ℂ) in 𝓝 (0, 0),
+    |p.1.arg| ≤ Real.pi / 3 →
+      ∀ (M b : ℝ) (P B : UnitRuns.Inverse.Op) (d β : ℕ → ℝ),
+        0 ≤ M →
+          b ≤ M / 24 →
+            (∀ (x : ↥UnitRuns.Inverse.Space),
+                3 / 4 * ‖x‖ ^ 2 - b * UnitRuns.Inverse.dirichlet x ≤ UnitRuns.Inverse.Energy P x) →
+              ‖B‖ ≤ 1 / 4 →
+                (∀ (m : ℕ), 0 ≤ d m) →
+                  UnitRuns.Inverse.Decay P d →
+                    (∀ (m : ℕ), 0 ≤ β m) →
+                      UnitRuns.Inverse.Smoothing B β →
+                        UnitRuns.Inverse.Controlled (M • UnitRuns.Inverse.family p + P + B)
+                          (UnitRuns.Inverse.loss fun m => M * UnitRuns.Inverse.moment (m + 5) + d m) β
+UnitRuns.Inverse.center_factors {M b : ℝ} {U B : UnitRuns.Inverse.Op} {d β : ℕ → ℝ} (hM : 0 ≤ M) (hlarge : b ≤ M / 9)
+  (low :
+    ∀ (x : ↥UnitRuns.Inverse.Space), 3 / 4 * ‖x‖ ^ 2 - b * UnitRuns.Inverse.dirichlet x ≤ UnitRuns.Inverse.Energy U x)
+  (small : ‖B‖ ≤ 1 / 4) (hd : ∀ (m : ℕ), 0 ≤ d m) (dec : UnitRuns.Inverse.Decay U d) (hβ : ∀ (m : ℕ), 0 ≤ β m)
+  (sm : UnitRuns.Inverse.Smoothing B β) (F : ↥UnitRuns.Inverse.Space → ↥UnitRuns.Inverse.Space)
+  (link :
+    ∀ (f : ↥UnitRuns.Inverse.Space),
+      UnitRuns.Inverse.Rapid f → UnitRuns.Inverse.critical (F f) = (M • UnitRuns.Inverse.critical + U + B) f)
+  {P e : UnitRuns.Lattice.Grid} {g : ↥UnitRuns.Inverse.Space} (hg : UnitRuns.Inverse.Rapid g)
+  (data : ∀ (z : UnitRuns.Inverse.Site), ↑g z = ↑(UnitRuns.Lattice.reflect e z))
+  (hs : ∀ (z : UnitRuns.Inverse.Site), Summable fun a => e (z.1 + a, z.2))
+  (hu : UnitRuns.Lattice.Sq (UnitRuns.Lattice.tail e))
+  (hp : P (0, 0) = QuadraticIntegral.interpret UnitRuns.Extract.computedP)
+  (hge : UnitRuns.Lattice.pair (UnitRuns.Lattice.reflect P) e = QuadraticIntegral.interpret UnitRuns.Extract.computedG)
+  (hb : UnitRuns.Lattice.normSq (UnitRuns.Lattice.tail e) = QuadraticIntegral.interpret UnitRuns.Extract.computedB2)
+  (hpe : Summable fun z => UnitRuns.Lattice.reflect P z * e z) :
+  ∃ x,
+    UnitRuns.Inverse.critical x = g ∧
+      (∀ (y : ↥UnitRuns.Inverse.Space), UnitRuns.Inverse.critical y = g → y = x) ∧
+        ∃ h,
+          UnitRuns.Lattice.Sq h ∧
+            (∀ (z : UnitRuns.Inverse.Site), ↑x z = ↑(UnitRuns.Lattice.reflect h z)) ∧
+              (P - h) (0, 0) ≠ 0 ∧ UnitRuns.Lattice.pair (UnitRuns.Lattice.reflect (P - h)) e ≠ 0
+UnitRuns.Inverse.TopData.scalar.{u_1} {I : Type u_1} {v e : UnitRuns.Lattice.Grid} (A : UnitRuns.Inverse.TopData I v e)
+  (hv : v (0, 0) ≠ 0) :
+  ∃ c,
+    c ≠ 0 ∧
+      A.top 0 UnitRuns.Inverse.impulse (0, 0) = c * v (0, 0) ^ 2 ∧
+        ∀ (n : ℕ),
+          A.top (n + 1) UnitRuns.Inverse.impulse (0, 0) =
+            -c * UnitRuns.Lattice.pair (UnitRuns.Lattice.reflect v) e * A.top n UnitRuns.Inverse.impulse (0, 0)
+UnitRuns.Inverse.rank_one_obstruction.{u_1} {I : Type u_1} {P e h : UnitRuns.Lattice.Grid} {x : ↥UnitRuns.Inverse.Space}
+  (hh : UnitRuns.Lattice.Sq h) (hx : ∀ (z : UnitRuns.Inverse.Site), ↑x z = ↑(UnitRuns.Lattice.reflect h z))
+  (he : ∀ (z : UnitRuns.Inverse.Site), ↑(UnitRuns.Inverse.critical x) z = ↑(UnitRuns.Lattice.reflect e z))
+  (hs : ∀ (z : UnitRuns.Inverse.Site), Summable fun a => e (z.1 + a, z.2))
+  (hu : UnitRuns.Lattice.Sq (UnitRuns.Lattice.tail e))
+  (hp : P (0, 0) = QuadraticIntegral.interpret UnitRuns.Extract.computedP)
+  (hg : UnitRuns.Lattice.pair (UnitRuns.Lattice.reflect P) e = QuadraticIntegral.interpret UnitRuns.Extract.computedG)
+  (hb : UnitRuns.Lattice.normSq (UnitRuns.Lattice.tail e) = QuadraticIntegral.interpret UnitRuns.Extract.computedB2)
+  (hpe : Summable fun z => UnitRuns.Lattice.reflect P z * e z) (A : UnitRuns.Inverse.TopData I (P - h) e)
+  {H : QuadraticIntegral.Amplitude} (support : ∀ (a p j : ℕ), p < 3 * (j + 1) → H a p j = 0)
+  (identify : ∀ (j : ℕ), H 0 (3 * (j + 1)) j = A.top j UnitRuns.Inverse.impulse (0, 0)) :
+  (∃ S, QuadraticIntegral.Represents H S) ∧
+    ∀ (S : ℕ → ℕ → ℝ), QuadraticIntegral.Represents H S → ¬UnitRuns.LogSeries.Equation QuadraticIntegral.reals 2 1 S
+'UnitRuns.Lattice.normSq_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.norm₂_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.Sq.sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.Sq.product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.cauchy_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.upX_inj' depends on axioms: [propext]
+'UnitRuns.Lattice.upY_inj' depends on axioms: [propext]
+'UnitRuns.Lattice.reflect_reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.lag_upX' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.lag_outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.Sq.reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.Sq.lag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.Sq.back' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.Sq.diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.sum_by_parts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.Sq.diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.Sq.axis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.axis_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.axes_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.energy_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.D_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.reflect_diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.reflect_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.origin_le_back' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.origin_le_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.pair_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.diff_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.pair_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.corner_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.pair_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.pair_reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.normSq_reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.pair_lag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.normSq_lag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.pair_skew' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.normSq_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.back_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.back_reflect_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.axis_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.diagonal_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.energy_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.inner_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.normSq_embedded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Lattice.energy_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Schur.one_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Schur.finite_schur' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Schur.schur_abs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Schur.schur_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Schur.schur' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Schur.dist₁_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Schur.w_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Schur.wR_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Schur.diff_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Schur.pow_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Schur.weight_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Schur.ordinary_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Schur.row_summable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Schur.row_cut_summable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Schur.delta_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Schur.delta_tsum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Schur.commutator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Schur.bump_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Operators.0.UnitRuns.Schur.telescope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Operators.0.UnitRuns.Schur.bump_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Operators.0.UnitRuns.Schur.bump_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Schur.bump_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Schur.bump_sum₂' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Schur.decay_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Schur.decay_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Schur.commutator_of_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Schur.op_hasSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Schur.op_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Schur.operator_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Symbol.decompose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Symbol.constant_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Symbol.circle_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Operators.0.UnitRuns.Symbol.den_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Operators.0.UnitRuns.Symbol.den_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Operators.0.UnitRuns.Symbol.piece_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Operators.0.UnitRuns.Symbol.norm_quarter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Operators.0.UnitRuns.Symbol.norm_fifteenth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Symbol.critical_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Symbol.critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Symbol.sum_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Symbol.sum_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Symbol.energy_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Symbol.symbol_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Operators.0.UnitRuns.Symbol.re_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Operators.0.UnitRuns.Symbol.two_fifths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Operators.0.UnitRuns.Symbol.four_fifths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Symbol.perturbation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Symbol.critical_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Operators.0.UnitRuns.Symbol.small_a' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Operators.0.UnitRuns.Symbol.inverse_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Symbol.constant_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Symbol.coercive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Symbol.near_eventually' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Symbol.rho_param' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Symbol.near_param' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Symbol.sector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Symbol.coercive_coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Symbol.wave_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Symbol.wave_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Symbol.wave_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Symbol.fourier_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.energy_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.energy_abs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.Coercive.stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.Coercive.bijective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.Coercive.inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.cutoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.w_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.wR_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.sq_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.norm_from_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.bound_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.Bound.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.Bound.increase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.Bound.summable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.cap_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.cap_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.cap_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.cap_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.Bound.cap_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.bound_of_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.Bound.sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.residual_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.weighted_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.gap_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.cost_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.adjoint_gap_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.gap_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.inner_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.double_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.cycle_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.den_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.den_coercive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.run_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.decompose_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.piece_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.run_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.walk_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.critical_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.near_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.near_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.positive_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.sample_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.sample_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.shiftLin_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.shift_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.shift_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.stepX_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.stepY_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.stepZ_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.normX' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.normY' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.normZ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.ordered_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.model_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.dirichlet_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.model_critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.model_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.sector_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.geom_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.geom_converges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.run_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.series_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.family_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.energy_link' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.forward_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.critical_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.physical_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.decay_commutator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.rapid_forward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.controlled_of_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.corrected_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.shortX' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.shortY' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.shortZ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.short_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.run_control' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.run_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.kernel_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.moment_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.kernel_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.family_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.decay_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.cutoff_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.TopData.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.TopData.scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.rank_one_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.realPart_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.realPart_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.realPart_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.realPart_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.real_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.real_critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.real_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.solve_critical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.center_controlled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Inverse.center_factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+Verified all 204 axiom reports.

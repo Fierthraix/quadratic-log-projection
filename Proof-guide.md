@@ -89,3 +89,5 @@ The wave calculation gives triples $P,g,b$ interpreted as real numbers via $(a_1
 Assume real $B,D,v,r$ satisfy $B^2=b$, $D^2\le9BD$, $2(P-v)^2\le D^2$ and $|g-r|\le BD$. From $(D-9B)^2\ge0$ one gets $BD\le9B^2$. Consequently $v=0$ would imply $2P^2\le81b$, and $r=0$ would imply $g\le9b$. Both are impossible.
 
 Keep the vanishing hypothesis on $H$. Write $h_j=H(0,3(j+1),j)$. If $h_0=dcv^2$ and $h_{j+1}=-crh_j$ for fixed nonzero real $c,d$, every $h_j$ is nonzero. The preceding theorem now applies. This is `QuadraticIntegral.corner_obstruction`. It takes the energy inequalities and recursion as hypotheses.
+
+The [operator proof](Operators.md) derives the energy bounds and recurrence under explicit assumptions on the infinite grid, the scalar data and the leading coefficient identities. See `UnitRuns.Inverse.rank_one_obstruction` for the resulting implication.

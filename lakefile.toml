@@ -1,6 +1,9 @@
 name = "UnitRuns"
-version = "1.0.0"
-defaultTargets = ["UnitRuns"]
+version = "1.1.0"
+defaultTargets = ["UnitRuns", "SlopeTwo"]
 
 [[lean_lib]]
 name = "UnitRuns"
+
+[[lean_lib]]
+name = "SlopeTwo"

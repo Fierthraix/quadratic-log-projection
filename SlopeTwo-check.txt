@@ -1,0 +1,62 @@
+Lean (version 4.24.0, arm64-apple-darwin23.6.0, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+Stock Lean release, implicit Init only. No mathlib or other packages.
+1055b7103bbcf004b8564b12e1a9c78fd52ae1dc01899aaf084c1b24dedc10a8  SlopeTwo.lean
+UnitRuns.Two.Extract.intervals :
+  ((UnitRuns.Two.Surd.rat 140 100).lt UnitRuns.Two.Extract.computedP ∧
+      UnitRuns.Two.Extract.computedP.lt (UnitRuns.Two.Surd.rat 141 100)) ∧
+    ((UnitRuns.Two.Surd.rat 301 100000).lt UnitRuns.Two.Extract.computedG ∧
+        UnitRuns.Two.Extract.computedG.lt (UnitRuns.Two.Surd.rat 302 100000)) ∧
+      (UnitRuns.Two.Surd.rat 55 1000000).lt UnitRuns.Two.Extract.computedB2 ∧
+        UnitRuns.Two.Extract.computedB2.lt (UnitRuns.Two.Surd.rat 56 1000000)
+UnitRuns.Two.Extract.strict_margins :
+  ((UnitRuns.Two.Corner.C.prod UnitRuns.Two.Corner.C).prod UnitRuns.Two.Extract.computedB2).lt
+      ((UnitRuns.Two.Surd.rat 2 1).prod (UnitRuns.Two.Extract.computedP.prod UnitRuns.Two.Extract.computedP)) ∧
+    (UnitRuns.Two.Corner.C.prod UnitRuns.Two.Extract.computedB2).lt UnitRuns.Two.Extract.computedG
+'UnitRuns.Two.Corner.p0_interval' does not depend on any axioms
+'UnitRuns.Two.Corner.g_interval' does not depend on any axioms
+'UnitRuns.Two.Corner.b2_interval' does not depend on any axioms
+'UnitRuns.Two.Corner.margins' does not depend on any axioms
+'UnitRuns.Two.Corner.roots' does not depend on any axioms
+'UnitRuns.Two.Corner.symbol_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Two.Corner.pair_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Two.Corner.wall_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Two.Extract.origin' depends on axioms: [propext]
+'UnitRuns.Two.Extract.roots_correct' depends on axioms: [propext]
+'UnitRuns.Two.Extract.pEQ' depends on axioms: [propext]
+'UnitRuns.Two.Extract.eEQ' depends on axioms: [propext]
+'UnitRuns.Two.Extract.bEQ' depends on axioms: [propext]
+'UnitRuns.Two.Extract.prow00' depends on axioms: [propext]
+'UnitRuns.Two.Extract.prow01' depends on axioms: [propext]
+'UnitRuns.Two.Extract.prow02' depends on axioms: [propext]
+'UnitRuns.Two.Extract.prow03' depends on axioms: [propext]
+'UnitRuns.Two.Extract.prow04' depends on axioms: [propext]
+'UnitRuns.Two.Extract.prow05' depends on axioms: [propext]
+'UnitRuns.Two.Extract.prow06' depends on axioms: [propext]
+'UnitRuns.Two.Extract.prow07' depends on axioms: [propext]
+'UnitRuns.Two.Extract.prow08' depends on axioms: [propext]
+'UnitRuns.Two.Extract.prow09' depends on axioms: [propext]
+'UnitRuns.Two.Extract.prow10' depends on axioms: [propext]
+'UnitRuns.Two.Extract.prow11' depends on axioms: [propext]
+'UnitRuns.Two.Extract.g_value' depends on axioms: [propext]
+'UnitRuns.Two.Extract.brow00' depends on axioms: [propext]
+'UnitRuns.Two.Extract.brow01' depends on axioms: [propext]
+'UnitRuns.Two.Extract.brow02' depends on axioms: [propext]
+'UnitRuns.Two.Extract.brow03' depends on axioms: [propext]
+'UnitRuns.Two.Extract.brow04' depends on axioms: [propext]
+'UnitRuns.Two.Extract.brow05' depends on axioms: [propext]
+'UnitRuns.Two.Extract.brow06' depends on axioms: [propext]
+'UnitRuns.Two.Extract.brow07' depends on axioms: [propext]
+'UnitRuns.Two.Extract.brow08' depends on axioms: [propext]
+'UnitRuns.Two.Extract.brow09' depends on axioms: [propext]
+'UnitRuns.Two.Extract.brow10' depends on axioms: [propext]
+'UnitRuns.Two.Extract.brow11' depends on axioms: [propext]
+'UnitRuns.Two.Extract.b2_value' depends on axioms: [propext]
+'UnitRuns.Two.Extract.computedP_eq' depends on axioms: [propext]
+'UnitRuns.Two.Extract.computedG_eq' depends on axioms: [propext]
+'UnitRuns.Two.Extract.computedB2_eq' depends on axioms: [propext]
+'UnitRuns.Two.Extract.intervals' depends on axioms: [propext]
+'UnitRuns.Two.Extract.strict_margins' depends on axioms: [propext]
+'_private.SlopeTwo.0.UnitRuns.Two.Extract.restorePhi' depends on axioms: [propext]
+'UnitRuns.Two.Extract.common_symbol' depends on axioms: [propext]
+'UnitRuns.Two.Extract.wall_cancellation' depends on axioms: [propext]
+Verified all 47 axiom reports.

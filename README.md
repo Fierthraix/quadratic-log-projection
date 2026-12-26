@@ -1,8 +1,24 @@
 # Quadratic projection and the unit odd-run budget
 
-A Lean 4 library on the logarithms produced by quadratic projection and their incompatibility with polynomial recurrences. The motivating application is the boundary problem for exceptional runs in [Tong Niu, Question 16](https://arxiv.org/pdf/2610.03038#page=11). The unit budget permits at most $n$ odd maximal runs in the row word of a standard tableau of shape $(n,n,n)$.
+A Lean 4 library on the logarithms produced by quadratic projection and their incompatibility with polynomial recurrences. The motivating application is the boundary problem for exceptional runs in [Tong Niu, Question 16](https://arxiv.org/pdf/2610.03038#page=11). Niu asks where the boundary lies between restricting one run and restricting all runs. The unit budget studied here is a particular family chosen to investigate that question. It permits at most $n$ odd maximal runs in the row word of a standard tableau of shape $(n,n,n)$.
 
 **Scope.** This release proves component theorems. The assertion that the actual unit-budget tableau counts are non-P-recursive is **not** a theorem of this library. A proof would also have to establish a uniform singular expansion of the marked generating function, justify the projection of that expansion and connect an analytic differential equation to the formal coefficient equations. No claim of priority or peer review is made.
+
+## Critical weights across slopes
+
+For every real $0<c\le3$, set $a=c/(3+c)$ and $b=(3-c)/(3(3+c))$. The quadrant walk below has a positive energy bound and is injective. The estimate holds for any three contractions. At $c=3/2$ it becomes an exact energy identity for the quadrant shifts. At $c=2$ the bound is $16/147$ times the squared difference norm, and a separate kernel calculation verifies both finite corner inequalities in $\mathbb Q(\sqrt6)$. See the [proof and scope](Critical-weights.md), [all-slopes theorem](analysis/LogProduct.lean#L493) and [slope-two calculation](SlopeTwo.lean). These are results on the operators and the finite wave calculations.
+
+## Infinite-quadrant estimates in v1.1
+
+For the rational walk $L=I-\sum_T(aT+bT^2)/(I+aT)$ on the infinite quadrant with zero boundary values, Lean proves the critical energy bound $\operatorname{Re}\langle L_*x,x\rangle\ge\mathcal D(x)^2/9$ at $(a,b)=(1/4,1/6)$ and injectivity there. For independent complex parameters $(\rho,\theta)$ near zero with $|\arg\rho|\le\pi/3$,
+
+$$
+\operatorname{Re}\langle Lx,x\rangle\ge\tfrac3{10}|\rho|\|x\|^2+\mathcal D(x)^2/24.
+$$
+
+Here $a=(1-\rho)e^{2\mathrm i\theta/3}/(4\cos(2\theta/3))$ and $b=(1-\rho)e^{-2\mathrm i\theta/3}/(6\cos(2\theta/3))$. When $\rho\ne0$ this gives a two-sided inverse of norm at most $10/(3|\rho|)$. The proof uses an ordered cycle of three contractions. It also gives uniform off-diagonal decay, weighted estimates for a corrected inverse under explicit hypotheses and a derivation of the scalar recurrence from rank-one identities. See the [operator proof and remaining hypotheses](Operators.md), [Lean source](analysis/Operators.lean) and [axiom report](analysis/Operators-check.txt).
+
+[LogProduct.lean](analysis/LogProduct.lean) derives the first possible power of each logarithmic degree from a formal product identity. With the stated cubic data, symmetry and nonvanishing conditions, `UnitRuns.Product.CubicData.first_power` proves the first occurrence of log degree $m>0$ is exactly at power $3m$. The [proof guide](Operators.md#why-a-logarithm-costs-at-least-three-powers) explains what the product law assumes.
 
 ## From integrals to an obstruction
 
@@ -41,7 +57,7 @@ The sums here are finite at each $n$. The theorem makes no interchange of an inf
 ## Other checked results
 
 * `UnitRuns.prec_euler` converts an eventual integer-polynomial recurrence into a nonzero homogeneous Euler operator. `UnitRuns.Chart.prec_pullback` provides a coefficient certificate for clearing denominators in $z=1/(24(1+w)^2)$. Its polynomial calculations use integer inputs and jets.
-* `UnitRuns.Extract` checks a finite calculation on integer triples and truncated series. It verifies the root identities, bulk multipliers, wall cancellation, three corner values and strict margins from twelve waves and two sets of 144 pairings. See [the calculation guide](Waves.md). The theorems `QuadraticIntegral.comparison` and `real_margins` verify the inequalities over the reals. The theorem `corner_obstruction` shows how the scalar energy bounds and a specified recurrence imply the obstruction. Identifying the truncated calculations with the analytic reflection procedure and proving those energy bounds for the model remain separate steps.
+* `UnitRuns.Extract` checks a finite calculation on integer triples and truncated series. It verifies the root identities, bulk multipliers, wall cancellation, three corner values and strict margins from twelve waves and two sets of 144 pairings. See [the calculation guide](Waves.md). The theorems `QuadraticIntegral.comparison` and `real_margins` verify the inequalities over the reals. The theorem `corner_obstruction` shows how the scalar energy bounds and a specified recurrence imply the obstruction. The operator module proves the energy inequalities for the model given the indicated solution and scalar identifications. Identifying the finite calculations with the analytic reflection procedure remains open in this formalization.
 * `UnitRuns.signed_diagonal`, `exact_odd_offset` and `cumulative_odd_offset` verify coefficient extraction and parity for signed offsets using the ballot-word model. Here $J$ counts odd maximal runs. Since $J\equiv 3n\equiv n\pmod 2$, the layer $J=n+2r+1$ is empty and its cumulative budget equals the preceding one.
 
 ## Reproduction
@@ -52,16 +68,22 @@ Both projects use Lean 4.24.0 (commit `797c613eb9b6d4ec95db23e3e00af9ac6657f24b`
 set -e
 lean -j1 -M 1500 UnitRuns.lean > check.log
 python3 -B audit.py check.log
+lean -j1 -M 1600 SlopeTwo.lean > two.log
+python3 -B audit.py two.log SlopeTwo
 cd analysis
 lake exe cache get
-lake build UnitRuns Saddle
+LEAN_NUM_THREADS=1 lake build UnitRuns Saddle Projection Operators
 lake env lean -j1 -M 2900 Saddle.lean > check.log
 python3 -B audit.py check.log
 lake env lean -j1 -M 2900 Projection.lean > projection.log
 python3 -B audit.py projection.log Projection
+lake env lean -j1 -M 2800 Operators.lean > operators.log
+python3 -B audit.py operators.log Operators
+lake env lean -j1 -M 2800 LogProduct.lean > product.log
+python3 -B audit.py product.log LogProduct
 ```
 
-The second project pins mathlib v4.24.0, commit `f897ebcf72cd16f89ab4577d0c826cd14afaafc7`, through [its manifest](analysis/lake-manifest.json). For a local cache one can also set `LEAN_PATH` to the matching package objects and run stock Lean directly, as in the release check. Each source ends with theorem inspections. Both `Lean-check.txt` files and `analysis/Projection-check.txt` preserve the actual reports. Each audit matches theorem names against the reports and permits only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 manifest covers the tracked files apart from itself.
+The second project pins mathlib v4.24.0, commit `f897ebcf72cd16f89ab4577d0c826cd14afaafc7`, through [its manifest](analysis/lake-manifest.json). For a local cache one can also set `LEAN_PATH` to the matching package objects and run stock Lean directly, as in the release check. Each source ends with theorem inspections. The six `*-check.txt` files preserve the actual reports. Each audit matches theorem names against the reports and permits only `propext`, `Classical.choice` and `Quot.sound`. The SHA-256 manifest covers the tracked files apart from itself.
 
 ## Context and provenance
 

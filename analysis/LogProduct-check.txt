@@ -1,0 +1,139 @@
+Lean (version 4.24.0, arm64-apple-darwin23.6.0, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+mathlib v4.24.0 f897ebcf72cd16f89ab4577d0c826cd14afaafc7
+314a9d46bdd72a1cd0317eba36961d514c3bd5fe3074e3dccd9d5638368ec690  LogProduct.lean
+structure UnitRuns.Product.ProductLaw.{u_1} (I : Type u_1) [AddCommGroup I] [Module ℝ I] : Type u_1
+number of parameters: 3
+fields:
+  UnitRuns.Product.ProductLaw.T : ℕ → I →ₗ[ℝ] I
+  UnitRuns.Product.ProductLaw.B : ℕ → I →ₗ[ℝ] I
+  UnitRuns.Product.ProductLaw.J : ℕ → I →ₗ[ℝ] UnitRuns.Lattice.Grid
+  UnitRuns.Product.ProductLaw.R : ℕ → ℕ → I →ₗ[ℝ] UnitRuns.Lattice.Grid
+  UnitRuns.Product.ProductLaw.onto : Function.Surjective ⇑(self.T 0)
+  UnitRuns.Product.ProductLaw.bvan : ∀ k < 3, self.B k = 0
+  UnitRuns.Product.ProductLaw.jvan : ∀ k < 3, self.J k = 0
+  UnitRuns.Product.ProductLaw.coeff : ∀ (n j : ℕ) (u : I),
+      (self.R n (j + 1)) ((self.T 0) u) + ∑ k ∈ Finset.range n, (self.R (n - (k + 1)) (j + 1)) ((self.T (k + 1)) u) +
+          ∑ k ∈ Finset.range (n + 1), (self.R (n - k) j) ((self.B k) u) =
+        if j = 0 then (self.J n) u else 0
+constructor:
+  UnitRuns.Product.ProductLaw.mk.{u_1} {I : Type u_1} [AddCommGroup I] [Module ℝ I] (T B : ℕ → I →ₗ[ℝ] I)
+    (J : ℕ → I →ₗ[ℝ] UnitRuns.Lattice.Grid) (R : ℕ → ℕ → I →ₗ[ℝ] UnitRuns.Lattice.Grid)
+    (onto : Function.Surjective ⇑(T 0)) (bvan : ∀ k < 3, B k = 0) (jvan : ∀ k < 3, J k = 0)
+    (coeff :
+      ∀ (n j : ℕ) (u : I),
+        (R n (j + 1)) ((T 0) u) + ∑ k ∈ Finset.range n, (R (n - (k + 1)) (j + 1)) ((T (k + 1)) u) +
+            ∑ k ∈ Finset.range (n + 1), (R (n - k) j) ((B k) u) =
+          if j = 0 then (J n) u else 0) :
+    UnitRuns.Product.ProductLaw I
+structure UnitRuns.Product.CubicData.{u_1} {I : Type u_1} [AddCommGroup I] [Module ℝ I] (P e : UnitRuns.Lattice.Grid)
+  (A : UnitRuns.Product.ProductLaw I) : Type u_1
+number of parameters: 6
+fields:
+  UnitRuns.Product.CubicData.emb : I →ₗ[ℝ] UnitRuns.Lattice.Grid
+  UnitRuns.Product.CubicData.injective : Function.Injective ⇑self.emb
+  UnitRuns.Product.CubicData.point : I
+  UnitRuns.Product.CubicData.point_eq : self.emb self.point = UnitRuns.Inverse.impulse
+  UnitRuns.Product.CubicData.err : I
+  UnitRuns.Product.CubicData.err_eq : self.emb self.err = e
+  UnitRuns.Product.CubicData.κ : ℝ
+  UnitRuns.Product.CubicData.nz : self.κ ≠ 0
+  UnitRuns.Product.CubicData.Q : I →ₗ[ℝ] ℝ
+  UnitRuns.Product.CubicData.seed : I
+  UnitRuns.Product.CubicData.nonzero : self.Q self.seed ≠ 0
+  UnitRuns.Product.CubicData.numerator : ∀ (u : I), (A.J 3) u = (self.κ * self.Q u) • P
+  UnitRuns.Product.CubicData.denominator : ∀ (u : I), (A.B 3) u = (self.κ * self.Q u) • self.err
+  UnitRuns.Product.CubicData.symmetry : ∀ (u : I),
+      (A.R 3 1) u (0, 0) = UnitRuns.Lattice.pair (UnitRuns.Lattice.reflect ((A.R 3 1) self.point)) (self.emb u)
+constructor:
+  UnitRuns.Product.CubicData.mk.{u_1} {I : Type u_1} [AddCommGroup I] [Module ℝ I] {P e : UnitRuns.Lattice.Grid}
+    {A : UnitRuns.Product.ProductLaw I} (emb : I →ₗ[ℝ] UnitRuns.Lattice.Grid) (injective : Function.Injective ⇑emb)
+    (point : I) (point_eq : emb point = UnitRuns.Inverse.impulse) (err : I) (err_eq : emb err = e) (κ : ℝ) (nz : κ ≠ 0)
+    (Q : I →ₗ[ℝ] ℝ) (seed : I) (nonzero : Q seed ≠ 0) (numerator : ∀ (u : I), (A.J 3) u = (κ * Q u) • P)
+    (denominator : ∀ (u : I), (A.B 3) u = (κ * Q u) • err)
+    (symmetry :
+      ∀ (u : I), (A.R 3 1) u (0, 0) = UnitRuns.Lattice.pair (UnitRuns.Lattice.reflect ((A.R 3 1) point)) (emb u)) :
+    UnitRuns.Product.CubicData P e A
+def UnitRuns.Product.Collects.{u_1, u_2} : {I : Type u_1} →
+  [inst : AddCommGroup I] →
+    [inst_1 : Module ℝ I] → {Y : Type u_2} → (Y → UnitRuns.Product.ProductLaw I) → QuadraticIntegral.Amplitude → Prop :=
+fun {I} [AddCommGroup I] [Module ℝ I] {Y} family H =>
+  ∀ (a p j : ℕ), (∀ (y : Y) (n k : ℕ), n ≤ p → j < k → (family y).R n k = 0) → H a p j = 0
+UnitRuns.Product.ProductLaw.support.{u_1} {I : Type u_1} [AddCommGroup I] [Module ℝ I]
+  (A : UnitRuns.Product.ProductLaw I) (n j : ℕ) (lt : n < 3 * j) : A.R n j = 0
+UnitRuns.Product.ProductLaw.edge.{u_1} {I : Type u_1} [AddCommGroup I] [Module ℝ I] (A : UnitRuns.Product.ProductLaw I)
+  (j : ℕ) (u : I) :
+  (A.R (3 * (j + 1)) (j + 1)) ((A.T 0) u) + (A.R (3 * j) j) ((A.B 3) u) = if j = 0 then (A.J 3) u else 0
+UnitRuns.Product.CubicData.first_power.{u_1} {I : Type u_1} [AddCommGroup I] [Module ℝ I]
+  {A : UnitRuns.Product.ProductLaw I} {P e : UnitRuns.Lattice.Grid} (D : UnitRuns.Product.CubicData P e A)
+  (hv : (P - (A.R 0 0) D.err) (0, 0) ≠ 0)
+  (hr : UnitRuns.Lattice.pair (UnitRuns.Lattice.reflect (P - (A.R 0 0) D.err)) e ≠ 0) (j : ℕ) :
+  IsLeast {n | (A.R n (j + 1)) D.point (0, 0) ≠ 0} (3 * (j + 1))
+UnitRuns.Product.product_obstruction.{u_1, u_2} {I : Type u_1} [AddCommGroup I] [Module ℝ I] {Y : Type u_2}
+  (family : Y → UnitRuns.Product.ProductLaw I) (y : Y) {P e h : UnitRuns.Lattice.Grid}
+  (D : UnitRuns.Product.CubicData P e (family y)) (hzero : ((family y).R 0 0) D.err = h) {x : ↥UnitRuns.Inverse.Space}
+  (hh : UnitRuns.Lattice.Sq h) (hx : ∀ (z : UnitRuns.Inverse.Site), ↑x z = ↑(UnitRuns.Lattice.reflect h z))
+  (he : ∀ (z : UnitRuns.Inverse.Site), ↑(UnitRuns.Inverse.critical x) z = ↑(UnitRuns.Lattice.reflect e z))
+  (hs : ∀ (z : UnitRuns.Lattice.Site), Summable fun a => e (z.1 + a, z.2))
+  (hu : UnitRuns.Lattice.Sq (UnitRuns.Lattice.tail e))
+  (hp : P (0, 0) = QuadraticIntegral.interpret UnitRuns.Extract.computedP)
+  (hg : UnitRuns.Lattice.pair (UnitRuns.Lattice.reflect P) e = QuadraticIntegral.interpret UnitRuns.Extract.computedG)
+  (hb : UnitRuns.Lattice.normSq (UnitRuns.Lattice.tail e) = QuadraticIntegral.interpret UnitRuns.Extract.computedB2)
+  (hpe : Summable fun z => UnitRuns.Lattice.reflect P z * e z) {H : QuadraticIntegral.Amplitude}
+  (collect : UnitRuns.Product.Collects family H) {d : ℝ} (hd : d ≠ 0)
+  (identify : ∀ (j : ℕ), H 0 (3 * (j + 1)) j = d * ((family y).R (3 * (j + 1)) (j + 1)) D.point (0, 0)) :
+  (∃ S, QuadraticIntegral.Represents H S) ∧
+    ∀ (S : ℕ → ℕ → ℝ), QuadraticIntegral.Represents H S → ¬UnitRuns.LogSeries.Equation QuadraticIntegral.reals 2 1 S
+UnitRuns.Product.sharp_example (j : ℕ) :
+  IsLeast {n | (UnitRuns.Product.geometric.R n (j + 1)) 1 (0, 0) ≠ 0} (3 * (j + 1))
+def UnitRuns.Product.margin : ℝ → ℝ :=
+fun c => if c ≤ 3 / 2 then c / 9 else (18 + 3 * c - 2 * c ^ 2) / (3 * (3 + 2 * c) ^ 2)
+def UnitRuns.Product.atSlope : ℝ → UnitRuns.Inverse.Op :=
+fun c => UnitRuns.Inverse.kernel ↑(UnitRuns.Product.weightA c) ↑(UnitRuns.Product.weightB c)
+UnitRuns.Product.difference_sandwich.{u_2} {V : Type u_2} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
+  [CompleteSpace V] {T : V →L[ℂ] V} {a : ℝ} (ht : ‖T‖ ≤ 1) (ha : 0 ≤ a) (ha' : a ≤ 1 / 2) (x u : V)
+  (hu : (UnitRuns.Inverse.den (↑a) T) u = UnitRuns.Inverse.gap T x) :
+  -(2 * UnitRuns.Inverse.cost T x) ≤ (1 + a) * (inner ℂ (UnitRuns.Inverse.gap T u) x).re ∧
+    (1 - a) * (inner ℂ (UnitRuns.Inverse.gap T u) x).re ≤ 2 * UnitRuns.Inverse.cost T x
+UnitRuns.Product.three_real.{u_2} {V : Type u_2} [NormedAddCommGroup V] [InnerProductSpace ℂ V] [CompleteSpace V]
+  {T U W Y Z F : V →L[ℂ] V} {c : ℝ} (hc : 0 ≤ c) (hu : c ≤ 3) (ht : ‖T‖ ≤ 1) (hU : ‖U‖ ≤ 1) (hW : ‖W‖ ≤ 1)
+  (hy : UnitRuns.Inverse.RunStep (↑(UnitRuns.Product.weightA c)) (↑(UnitRuns.Product.weightB c)) T Y)
+  (hz : UnitRuns.Inverse.RunStep (↑(UnitRuns.Product.weightA c)) (↑(UnitRuns.Product.weightB c)) U Z)
+  (hf : UnitRuns.Inverse.RunStep (↑(UnitRuns.Product.weightA c)) (↑(UnitRuns.Product.weightB c)) W F) (x : V) :
+  UnitRuns.Product.margin c * (2 * UnitRuns.Inverse.totalCost T U W x) ≤
+    UnitRuns.Inverse.Energy (UnitRuns.Inverse.walk Y Z F) x
+UnitRuns.Product.all_slopes {c : ℝ} (hc : 0 ≤ c) (hu : c ≤ 3) (x : ↥UnitRuns.Inverse.Space) :
+  UnitRuns.Product.margin c * UnitRuns.Inverse.dirichlet x ≤ UnitRuns.Inverse.Energy (UnitRuns.Product.atSlope c) x
+UnitRuns.Product.all_slopes_injective {c : ℝ} (hc : 0 < c) (hu : c ≤ 3) :
+  Function.Injective ⇑(UnitRuns.Product.atSlope c)
+UnitRuns.Product.slope_two (x : ↥UnitRuns.Inverse.Space) :
+  16 / 147 * UnitRuns.Inverse.dirichlet x ≤ UnitRuns.Inverse.Energy (UnitRuns.Inverse.kernel (2 / 5) (1 / 15)) x
+UnitRuns.Product.midpoint_energy (x : ↥UnitRuns.Inverse.Space) :
+  UnitRuns.Inverse.Energy (UnitRuns.Product.atSlope (3 / 2)) x = UnitRuns.Inverse.dirichlet x / 6
+'UnitRuns.Product.ProductLaw.support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Product.ProductLaw.edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Product.CubicData.read_emb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Product.CubicData.read_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Product.CubicData.read_err' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Product.CubicData.leading' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Product.CubicData.higher' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Product.CubicData.exact_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Product.CubicData.first_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Product.Collects.support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Product.product_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Product.atom_val' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Product.atom_origin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Product.sharp_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Product.difference_sandwich' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Product.weights' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Product.weight_identities' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Product.margin_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Product.margin_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Product.run_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Product.three_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Product.all_slopes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Product.slope_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Product.slope_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Product.linear_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Product.midpoint_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Product.all_slopes_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+Verified all 27 axiom reports.

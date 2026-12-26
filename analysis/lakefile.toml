@@ -1,6 +1,6 @@
 name = "Saddle"
-version = "1.0.0"
-defaultTargets = ["Saddle", "Projection"]
+version = "1.1.0"
+defaultTargets = ["Saddle", "Projection", "Operators", "LogProduct"]
 
 [[lean_lib]]
 name = "Saddle"
@@ -11,6 +11,12 @@ srcDir = ".."
 
 [[lean_lib]]
 name = "Projection"
+
+[[lean_lib]]
+name = "Operators"
+
+[[lean_lib]]
+name = "LogProduct"
 
 [[require]]
 name = "mathlib"
