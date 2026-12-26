@@ -1,0 +1,93 @@
+Lean (version 4.24.0, arm64-apple-darwin23.6.0, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+mathlib v4.24.0 f897ebcf72cd16f89ab4577d0c826cd14afaafc7
+35e56ec140a5840938d4a8bb401b1d387762e8f53ca9ba6a9e974293478167a2  Projection.lean
+structure QuadraticIntegral.Cubic (H : QuadraticIntegral.Amplitude) : Prop
+number of parameters: 1
+fields:
+  QuadraticIntegral.Cubic.early : ∀ (a p j : ℕ), p < 3 * (j + 1) → H a p j = 0
+  QuadraticIntegral.Cubic.first : ∀ (j : ℕ), H 0 (3 * (j + 1)) j ≠ 0
+constructor:
+  QuadraticIntegral.Cubic.mk {H : QuadraticIntegral.Amplitude} (early : ∀ (a p j : ℕ), p < 3 * (j + 1) → H a p j = 0)
+    (first : ∀ (j : ℕ), H 0 (3 * (j + 1)) j ≠ 0) : QuadraticIntegral.Cubic H
+def QuadraticIntegral.piece : QuadraticIntegral.Amplitude → ℕ → ℕ → ℕ → ℝ → ℝ :=
+fun H n i a t => H a (n - a) i * (t ^ (2 * a) * QuadraticIntegral.M (n - a) (i + 1) t)
+def QuadraticIntegral.diagonal : QuadraticIntegral.Amplitude → ℕ → ℝ → ℝ :=
+fun H n t => ∑ i ∈ range (n + 1), ∑ a ∈ range (n + 1), QuadraticIntegral.piece H n i a t
+def QuadraticIntegral.Represents : QuadraticIntegral.Amplitude → (ℕ → ℕ → ℝ) → Prop :=
+fun H S =>
+  (∀ (n i : ℕ), QuadraticIntegral.top n < i → S n i = 0) ∧
+    ∀ (n N : ℕ),
+      QuadraticIntegral.Reg (N + 1) fun t =>
+        QuadraticIntegral.diagonal H n t -
+          t ^ (2 * n + 1) * ∑ i ∈ range (QuadraticIntegral.top n + 1), S n i * Real.log (t ^ 2) ^ i
+def QuadraticIntegral.reals : UnitRuns.LogSeries.Coeff ℝ :=
+{ zero := 0, add := fun x y => x + y, scale := fun c x => ↑c * x, add_zero := QuadraticIntegral.reals._proof_1,
+  zero_add := QuadraticIntegral.reals._proof_2, scale_zero := QuadraticIntegral.reals._proof_3,
+  zero_scale := QuadraticIntegral.reals._proof_4, scales := QuadraticIntegral.reals._proof_5,
+  combine := QuadraticIntegral.reals._proof_6, faithful := QuadraticIntegral.reals._proof_7 }
+QuadraticIntegral.diagonal_rep {H : QuadraticIntegral.Amplitude} (h : QuadraticIntegral.Cubic H) (n : ℕ) :
+  QuadraticIntegral.Rep n (QuadraticIntegral.top n) (QuadraticIntegral.peak H n) (QuadraticIntegral.diagonal H n)
+QuadraticIntegral.peak_first {H : QuadraticIntegral.Amplitude} (h : QuadraticIntegral.Cubic H) (j : ℕ) :
+  QuadraticIntegral.peak H (3 * (j + 1)) = H 0 (3 * (j + 1)) j * QuadraticIntegral.lead (3 * (j + 1)) j
+QuadraticIntegral.projection {H : QuadraticIntegral.Amplitude} (h : QuadraticIntegral.Cubic H) :
+  ∃ S,
+    QuadraticIntegral.Represents H S ∧
+      ∀ (j : ℕ), S (3 * (j + 1)) j = H 0 (3 * (j + 1)) j * QuadraticIntegral.lead (3 * (j + 1)) j / 2 ^ j
+QuadraticIntegral.Rep.unique {p j : ℕ} {f : ℝ → ℝ} {c d : ℝ} (hf : QuadraticIntegral.Rep p j c f)
+  (hg : QuadraticIntegral.Rep p j d f) : c = d
+QuadraticIntegral.Represents.top_eq {H : QuadraticIntegral.Amplitude} {S : ℕ → ℕ → ℝ}
+  (hs : QuadraticIntegral.Represents H S) (h : QuadraticIntegral.Cubic H) (n : ℕ) :
+  S n (QuadraticIntegral.top n) * 2 ^ QuadraticIntegral.top n = QuadraticIntegral.peak H n
+QuadraticIntegral.Represents.nonzero {H : QuadraticIntegral.Amplitude} {S : ℕ → ℕ → ℝ}
+  (hs : QuadraticIntegral.Represents H S) (h : QuadraticIntegral.Cubic H) (j : ℕ) : S (3 * (j + 1)) j ≠ 0
+QuadraticIntegral.Represents.no_equation {H : QuadraticIntegral.Amplitude} {S : ℕ → ℕ → ℝ}
+  (hs : QuadraticIntegral.Represents H S) (h : QuadraticIntegral.Cubic H) :
+  ¬UnitRuns.LogSeries.Equation QuadraticIntegral.reals 2 1 S
+QuadraticIntegral.integral_obstruction {H : QuadraticIntegral.Amplitude} (h : QuadraticIntegral.Cubic H) :
+  (∃ S, QuadraticIntegral.Represents H S) ∧
+    ∀ (S : ℕ → ℕ → ℝ), QuadraticIntegral.Represents H S → ¬UnitRuns.LogSeries.Equation QuadraticIntegral.reals 2 1 S
+QuadraticIntegral.example_obstruction :
+  (∃ S, QuadraticIntegral.Represents QuadraticIntegral.exampleH S) ∧
+    ∀ (S : ℕ → ℕ → ℝ),
+      QuadraticIntegral.Represents QuadraticIntegral.exampleH S →
+        ¬UnitRuns.LogSeries.Equation QuadraticIntegral.reals 2 1 S
+QuadraticIntegral.real_margins :
+  81 * QuadraticIntegral.interpret UnitRuns.Corner.b2 < 2 * QuadraticIntegral.interpret UnitRuns.Corner.p0 ^ 2 ∧
+    9 * QuadraticIntegral.interpret UnitRuns.Corner.b2 < QuadraticIntegral.interpret UnitRuns.Corner.g
+QuadraticIntegral.factors {B D v r : ℝ} (hb : B ^ 2 = QuadraticIntegral.interpret UnitRuns.Corner.b2)
+  (hd : D ^ 2 ≤ 9 * B * D) (hv : 2 * (QuadraticIntegral.interpret UnitRuns.Corner.p0 - v) ^ 2 ≤ D ^ 2)
+  (hr : |QuadraticIntegral.interpret UnitRuns.Corner.g - r| ≤ B * D) : v ≠ 0 ∧ r ≠ 0
+QuadraticIntegral.corner_obstruction {H : QuadraticIntegral.Amplitude} {B D v r c d : ℝ}
+  (hb : B ^ 2 = QuadraticIntegral.interpret UnitRuns.Corner.b2) (hd : D ^ 2 ≤ 9 * B * D)
+  (hv : 2 * (QuadraticIntegral.interpret UnitRuns.Corner.p0 - v) ^ 2 ≤ D ^ 2)
+  (hr : |QuadraticIntegral.interpret UnitRuns.Corner.g - r| ≤ B * D) (hc : c ≠ 0) (hd' : d ≠ 0)
+  (support : ∀ (a p j : ℕ), p < 3 * (j + 1) → H a p j = 0) (start : H 0 3 0 = d * c * v ^ 2)
+  (step : ∀ (j : ℕ), H 0 (3 * (j + 2)) (j + 1) = -c * r * H 0 (3 * (j + 1)) j) :
+  (∃ S, QuadraticIntegral.Represents H S) ∧
+    ∀ (S : ℕ → ℕ → ℝ), QuadraticIntegral.Represents H S → ¬UnitRuns.LogSeries.Equation QuadraticIntegral.reals 2 1 S
+'QuadraticIntegral.Rep.shift_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.Rep.pad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.Rep.sum_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.piece_rep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.diagonal_rep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.peak_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.LP.column' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.LP.small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.EP.strip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.strip_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.LP.separate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.Rep.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.basis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.Represents.top_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.Represents.nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.Represents.no_equation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.integral_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.example_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.sign_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.interpret_prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.real_margins' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.factors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.corner_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Verified all 25 axiom reports.

@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Cite the AI-generated formalization by release version."
+title: "Quadratic projection and the unit odd-run budget"
+authors:
+  - name: "Fierthraix"
+    website: "https://github.com/Fierthraix"
+version: "1.0.0"
+date-released: 2026-12-26
+license: MIT
+repository-code: "https://github.com/Fierthraix/quadratic-log-projection"
+url: "https://github.com/Fierthraix/quadratic-log-projection/releases/tag/v1.0.0"
+keywords:
+  - algebraic combinatorics
+  - standard Young tableaux
+  - exceptional runs
+  - Lean 4

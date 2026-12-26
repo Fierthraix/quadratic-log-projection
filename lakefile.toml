@@ -1,0 +1,6 @@
+name = "UnitRuns"
+version = "1.0.0"
+defaultTargets = ["UnitRuns"]
+
+[[lean_lib]]
+name = "UnitRuns"

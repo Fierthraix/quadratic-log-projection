@@ -1,0 +1,377 @@
+Lean (version 4.24.0, arm64-apple-darwin23.6.0, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+Stock Lean release, implicit Init only. No mathlib or other packages.
+547c3bd43d3810202e17dd7389f90dda924e3cd70c666aef79a0ab7f157ea149  UnitRuns.lean
+structure UnitRuns.LogSeries.Coeff (A : Type) : Type
+number of parameters: 1
+fields:
+  UnitRuns.LogSeries.Coeff.zero : A
+  UnitRuns.LogSeries.Coeff.add : A → A → A
+  UnitRuns.LogSeries.Coeff.scale : Int → A → A
+  UnitRuns.LogSeries.Coeff.add_zero : ∀ (x : A), self.add x self.zero = x
+  UnitRuns.LogSeries.Coeff.zero_add : ∀ (x : A), self.add self.zero x = x
+  UnitRuns.LogSeries.Coeff.scale_zero : ∀ (c : Int), self.scale c self.zero = self.zero
+  UnitRuns.LogSeries.Coeff.zero_scale : ∀ (x : A), self.scale 0 x = self.zero
+  UnitRuns.LogSeries.Coeff.scales : ∀ (c d : Int) (x : A), self.scale c (self.scale d x) = self.scale (c * d) x
+  UnitRuns.LogSeries.Coeff.combine : ∀ (c d : Int) (x : A),
+      self.add (self.scale c x) (self.scale d x) = self.scale (c + d) x
+  UnitRuns.LogSeries.Coeff.faithful : ∀ (c : Int) (x : A), c ≠ 0 → x ≠ self.zero → self.scale c x ≠ self.zero
+constructor:
+  UnitRuns.LogSeries.Coeff.mk {A : Type} (zero : A) (add : A → A → A) (scale : Int → A → A)
+    (add_zero : ∀ (x : A), add x zero = x) (zero_add : ∀ (x : A), add zero x = x)
+    (scale_zero : ∀ (c : Int), scale c zero = zero) (zero_scale : ∀ (x : A), scale 0 x = zero)
+    (scales : ∀ (c d : Int) (x : A), scale c (scale d x) = scale (c * d) x)
+    (combine : ∀ (c d : Int) (x : A), add (scale c x) (scale d x) = scale (c + d) x)
+    (faithful : ∀ (c : Int) (x : A), c ≠ 0 → x ≠ zero → scale c x ≠ zero) : UnitRuns.LogSeries.Coeff A
+def UnitRuns.LogSeries.applyPoly : {A : Type} →
+  UnitRuns.LogSeries.Coeff A → Nat → Nat → Nat → (Nat → A) → List Int → Nat → A :=
+fun {A} C d v n f x x_1 =>
+  List.brecOn (motive := fun x => Nat → A) x
+    (fun x f_1 x_2 =>
+      (match (motive := (x : List Int) → Nat → List.below (motive := fun x => Nat → A) x → A) x, x_2 with
+        | [], x => fun x => C.zero
+        | c :: p, n_1 => fun x => C.add (C.scale c (f n_1)) (UnitRuns.LogSeries.euler C d v n x.1 n_1))
+        f_1)
+    x_1
+def UnitRuns.LogSeries.Equation : {A : Type} →
+  UnitRuns.LogSeries.Coeff A → Nat → Nat → UnitRuns.LogSeries.Series A → Prop :=
+fun {A} C d v S =>
+  ∃ B,
+    (∃ c, c ∈ B 0 ∧ c ≠ 0) ∧
+      ∀ (n j : Nat), C.total (fun t => UnitRuns.LogSeries.applyPoly C d v (n - t) (S (n - t)) (B t) j) (n + 1) = C.zero
+def UnitRuns.LogSeries.BoundedDegree : {A : Type} → UnitRuns.LogSeries.Coeff A → UnitRuns.LogSeries.Series A → Prop :=
+fun {A} C S => ∃ k, ∀ (n j : Nat), k ≤ j → S n j = C.zero
+structure UnitRuns.LogSeries.Beta {A : Type} (C : UnitRuns.LogSeries.Coeff A) (K : UnitRuns.LogSeries.Jets A) : Prop
+number of parameters: 3
+fields:
+  UnitRuns.LogSeries.Beta.map_zero : ∀ (p j : Nat), K p j C.zero = C.zero
+  UnitRuns.LogSeries.Beta.vanishes : ∀ (x : A), K 0 0 x = C.zero
+  UnitRuns.LogSeries.Beta.simple : ∀ (x : A), x ≠ C.zero → K 0 1 x ≠ C.zero
+  UnitRuns.LogSeries.Beta.shift : ∀ (p : Nat) (x : A),
+      C.scale (↑(2 * p + 3)) (K (p + 1) 0 x) = C.scale (↑(2 * p + 2)) (K p 0 x)
+  UnitRuns.LogSeries.Beta.derivative : ∀ (p : Nat) (x : A),
+      C.add (C.scale (↑(2 * p + 3)) (K (p + 1) 1 x)) (C.scale 2 (K (p + 1) 0 x)) =
+        C.add (C.scale (↑(2 * p + 2)) (K p 1 x)) (C.scale 2 (K p 0 x))
+constructor:
+  UnitRuns.LogSeries.Beta.mk {A : Type} {C : UnitRuns.LogSeries.Coeff A} {K : UnitRuns.LogSeries.Jets A}
+    (map_zero : ∀ (p j : Nat), K p j C.zero = C.zero) (vanishes : ∀ (x : A), K 0 0 x = C.zero)
+    (simple : ∀ (x : A), x ≠ C.zero → K 0 1 x ≠ C.zero)
+    (shift : ∀ (p : Nat) (x : A), C.scale (↑(2 * p + 3)) (K (p + 1) 0 x) = C.scale (↑(2 * p + 2)) (K p 0 x))
+    (derivative :
+      ∀ (p : Nat) (x : A),
+        C.add (C.scale (↑(2 * p + 3)) (K (p + 1) 1 x)) (C.scale 2 (K (p + 1) 0 x)) =
+          C.add (C.scale (↑(2 * p + 2)) (K p 1 x)) (C.scale 2 (K p 0 x))) :
+    UnitRuns.LogSeries.Beta C K
+def UnitRuns.LogSeries.project : {A : Type} →
+  UnitRuns.LogSeries.Coeff A → UnitRuns.LogSeries.Jets A → UnitRuns.LogSeries.Input A → UnitRuns.LogSeries.Series A :=
+fun {A} C K H n i => C.total (fun a => UnitRuns.LogSeries.column C K H a (n - a) i) (n + 1)
+structure UnitRuns.LogSeries.First {A : Type} (C : UnitRuns.LogSeries.Coeff A) (H : UnitRuns.LogSeries.Input A)
+  (P : Nat → Nat) : Prop
+number of parameters: 4
+fields:
+  UnitRuns.LogSeries.First.increasing : ∀ (i j : Nat), i < j → P i < P j
+  UnitRuns.LogSeries.First.before : ∀ (a p j : Nat), p < P (j + 1) → H a p (j + 1) = C.zero
+  UnitRuns.LogSeries.First.first : ∀ (j : Nat), H 0 (P (j + 1)) (j + 1) ≠ C.zero
+constructor:
+  UnitRuns.LogSeries.First.mk {A : Type} {C : UnitRuns.LogSeries.Coeff A} {H : UnitRuns.LogSeries.Input A}
+    {P : Nat → Nat} (increasing : ∀ (i j : Nat), i < j → P i < P j)
+    (before : ∀ (a p j : Nat), p < P (j + 1) → H a p (j + 1) = C.zero)
+    (first : ∀ (j : Nat), H 0 (P (j + 1)) (j + 1) ≠ C.zero) : UnitRuns.LogSeries.First C H P
+structure UnitRuns.LogSeries.Triangular {A : Type} (C : UnitRuns.LogSeries.Coeff A) (M : UnitRuns.LogSeries.Change A) :
+  Prop
+number of parameters: 3
+fields:
+  UnitRuns.LogSeries.Triangular.zero : ∀ (a p j r l : Nat), M a p j r l C.zero = C.zero
+  UnitRuns.LogSeries.Triangular.triangle : ∀ (a p j r l : Nat) (x : A), l < j → M a p j r l x = C.zero
+  UnitRuns.LogSeries.Triangular.diagonal : ∀ (p j : Nat) (x : A), x ≠ C.zero → M 0 p j p j x ≠ C.zero
+constructor:
+  UnitRuns.LogSeries.Triangular.mk {A : Type} {C : UnitRuns.LogSeries.Coeff A} {M : UnitRuns.LogSeries.Change A}
+    (zero : ∀ (a p j r l : Nat), M a p j r l C.zero = C.zero)
+    (triangle : ∀ (a p j r l : Nat) (x : A), l < j → M a p j r l x = C.zero)
+    (diagonal : ∀ (p j : Nat) (x : A), x ≠ C.zero → M 0 p j p j x ≠ C.zero) : UnitRuns.LogSeries.Triangular C M
+def UnitRuns.LogSeries.Supported : {A : Type} → UnitRuns.LogSeries.Coeff A → UnitRuns.LogSeries.Series A → Prop :=
+fun {A} C F => ∀ (n j : Nat), n < j → F n j = C.zero
+def UnitRuns.PRec : UnitRuns.CountSeq → Prop :=
+fun a => ∃ ps, UnitRuns.nontrivialRows ps ∧ ∃ N, ∀ (n : Nat), N ≤ n → UnitRuns.recValue a n 0 ps = 0
+def UnitRuns.EulerOp.nonzeroOp : UnitRuns.EulerOp → Prop :=
+fun x => ∀ (K : Nat), ∃ u v, K ≤ u ∧ K ≤ v ∧ x.act (UnitRuns.EulerOp.coeffs (UnitRuns.EulerOp.mono u)) v ≠ 0
+def UnitRuns.Corner.g : UnitRuns.Surd :=
+{ a := -207536673514163348237964912, b := 27558172209835443153768272, c := 51117242990100064463953125 }
+def UnitRuns.Corner.b2 : UnitRuns.Surd :=
+{ a := -541187277877213519603980479930589645257, b := 71682032974708781453250782039169482149,
+  c := 401164432730299364609250343296000000 }
+def UnitRuns.Ballot : {k : Nat} → UnitRuns.Word k → Prop :=
+fun {k} w => ∀ (u v : UnitRuns.Word k), w = u ++ v → ∀ (i j : Fin k), i < j → List.count j u ≤ List.count i u
+def UnitRuns.Rect : {k : Nat} → Nat → UnitRuns.Word k → Prop :=
+fun {k} m w => UnitRuns.Ballot w ∧ ∀ (i : Fin k), List.count i w = m
+def UnitRuns.oddCount : UnitRuns.Word 3 → Nat :=
+fun w => UnitRuns.bad 2 (UnitRuns.parse w)
+def UnitRuns.E : Nat → Nat → Nat :=
+fun n h => (UnitRuns.layer n h).length
+def UnitRuns.A : Nat → Nat → Nat → Nat → Nat :=
+fun k d b n => (UnitRuns.selected k d b n).length
+def UnitRuns.countAt : Bool → Nat → Int → Nat :=
+fun exact n b => if b < 0 then 0 else if exact = true then UnitRuns.E n b.toNat else UnitRuns.A 3 2 b.toNat n
+def UnitRuns.diagonalAt : Bool → Nat → Int → Nat :=
+fun exact n b =>
+  if b < 0 then 0 else if exact = true then UnitRuns.exactDiagonal n b.toNat else UnitRuns.slackDiagonal n b.toNat
+UnitRuns.LogSeries.bounded_log_degree {A : Type} (C : UnitRuns.LogSeries.Coeff A) (d v : Nat) (hd : 0 < d)
+  (S : UnitRuns.LogSeries.Series A) (hs : UnitRuns.LogSeries.FiniteColumns C S)
+  (he : UnitRuns.LogSeries.Equation C d v S) : UnitRuns.LogSeries.BoundedDegree C S
+UnitRuns.LogSeries.First.diagonal {A : Type} {C : UnitRuns.LogSeries.Coeff A} {H : UnitRuns.LogSeries.Input A}
+  {P : Nat → Nat} {K : UnitRuns.LogSeries.Jets A} (h : UnitRuns.LogSeries.First C H P)
+  (hk : UnitRuns.LogSeries.Beta C K) (i : Nat) :
+  UnitRuns.LogSeries.project C K H (P (i + 1)) i = C.scale (↑(i + 1)) (K (P (i + 1)) 1 (H 0 (P (i + 1)) (i + 1)))
+UnitRuns.LogSeries.quadratic_obstruction {A : Type} {C : UnitRuns.LogSeries.Coeff A} {H : UnitRuns.LogSeries.Input A}
+  {P : Nat → Nat} {K : UnitRuns.LogSeries.Jets A} (h : UnitRuns.LogSeries.First C H P)
+  (hk : UnitRuns.LogSeries.Beta C K) : ¬UnitRuns.LogSeries.Equation C 2 1 (UnitRuns.LogSeries.project C K H)
+UnitRuns.LogSeries.transformed_obstruction {A : Type} {C : UnitRuns.LogSeries.Coeff A} {P : Nat → Nat}
+  {M : UnitRuns.LogSeries.Change A} {F : UnitRuns.LogSeries.Series A} {K : UnitRuns.LogSeries.Jets A}
+  (h : UnitRuns.LogSeries.Leading C F P) (hm : UnitRuns.LogSeries.Triangular C M) (hk : UnitRuns.LogSeries.Beta C K) :
+  ¬UnitRuns.LogSeries.Equation C 2 1 (UnitRuns.LogSeries.project C K (UnitRuns.LogSeries.mix C M F))
+UnitRuns.LogSeries.geometric_obstruction (d : Nat) (hd : 0 < d) (tail : Nat → Nat → Rat) :
+  ¬UnitRuns.LogSeries.Equation UnitRuns.LogSeries.rationals 2 1
+      (UnitRuns.LogSeries.project UnitRuns.LogSeries.rationals (UnitRuns.LogSeries.rationalJet tail)
+        (UnitRuns.LogSeries.geometric d))
+UnitRuns.LogSeries.cubic_example :
+  ¬UnitRuns.LogSeries.Equation UnitRuns.LogSeries.rationals 2 1
+      (UnitRuns.LogSeries.project UnitRuns.LogSeries.rationals (UnitRuns.LogSeries.rationalJet fun x x => 0)
+        (UnitRuns.LogSeries.geometric 3))
+UnitRuns.LogSeries.unbounded_obstruction {A : Type} {C : UnitRuns.LogSeries.Coeff A} {M : UnitRuns.LogSeries.Change A}
+  {K : UnitRuns.LogSeries.Jets A} {F : UnitRuns.LogSeries.Series A} (hf : UnitRuns.LogSeries.Supported C F)
+  (unb : ¬UnitRuns.LogSeries.BoundedDegree C F) (hm : UnitRuns.LogSeries.Triangular C M)
+  (hk : UnitRuns.LogSeries.Beta C K) :
+  ¬UnitRuns.LogSeries.Equation C 2 1 (UnitRuns.LogSeries.project C K (UnitRuns.LogSeries.mix C M F))
+UnitRuns.prec_euler (a : UnitRuns.CountSeq) (hp : UnitRuns.PRec a) :
+  ∃ x, x.nonzeroOp ∧ ∀ (n : Nat), x.act (UnitRuns.EulerOp.coeffs a) n = 0
+UnitRuns.Chart.prec_pullback (a : UnitRuns.CountSeq) (hp : UnitRuns.PRec a) :
+  ∃ xs J s p ps,
+    (∀ (n : Nat), UnitRuns.Chart.run xs (UnitRuns.EulerOp.coeffs a) n = 0) ∧ UnitRuns.Chart.Certificate xs J s p ps
+UnitRuns.Extract.roots_correct :
+  UnitRuns.Extract.rootCheck UnitRuns.Extract.x UnitRuns.Extract.y ∧
+    UnitRuns.Extract.rootCheck UnitRuns.Extract.x UnitRuns.Extract.z ∧
+      UnitRuns.Extract.rootCheck UnitRuns.Extract.y UnitRuns.Extract.z ∧
+        UnitRuns.Extract.rootCheck UnitRuns.Extract.y UnitRuns.Extract.y ∧
+          UnitRuns.Extract.rootCheck UnitRuns.Extract.y UnitRuns.Extract.x ∧
+            UnitRuns.Extract.rootCheck UnitRuns.Extract.z UnitRuns.Extract.x ∧
+              UnitRuns.Extract.rootCheck UnitRuns.Extract.z UnitRuns.Extract.y
+UnitRuns.Extract.wall_cancellation :
+  UnitRuns.Extract.cancels 60 (UnitRuns.Extract.raw ++ List.map UnitRuns.Extract.negative UnitRuns.Extract.errorTerms) =
+    true
+UnitRuns.Extract.common_symbol :
+  (UnitRuns.Extract.phi.all fun a =>
+      decide
+        (UnitRuns.Extract.spectrum a =
+          UnitRuns.Extract.symbol UnitRuns.Extract.x + UnitRuns.Extract.symbol UnitRuns.Extract.y +
+            UnitRuns.Extract.symbol UnitRuns.Extract.z)) =
+    true
+UnitRuns.Extract.intervals :
+  ((UnitRuns.Surd.rat 299 100).lt UnitRuns.Extract.computedP ∧
+      UnitRuns.Extract.computedP.lt (UnitRuns.Surd.rat 301 100)) ∧
+    ((UnitRuns.Surd.rat 102 10000).lt UnitRuns.Extract.computedG ∧
+        UnitRuns.Extract.computedG.lt (UnitRuns.Surd.rat 103 10000)) ∧
+      (UnitRuns.Surd.rat 50 100000).lt UnitRuns.Extract.computedB2 ∧
+        UnitRuns.Extract.computedB2.lt (UnitRuns.Surd.rat 51 100000)
+UnitRuns.Extract.strict_margins :
+  ((UnitRuns.Surd.rat (UnitRuns.Corner.C * UnitRuns.Corner.C) 1).prod UnitRuns.Extract.computedB2).lt
+      ((UnitRuns.Surd.rat 2 1).prod (UnitRuns.Extract.computedP.prod UnitRuns.Extract.computedP)) ∧
+    ((UnitRuns.Surd.rat UnitRuns.Corner.C 1).prod UnitRuns.Extract.computedB2).lt UnitRuns.Extract.computedG
+UnitRuns.Corner.margins :
+  ((UnitRuns.Surd.rat (UnitRuns.Corner.C * UnitRuns.Corner.C) 1).prod UnitRuns.Corner.b2).lt
+      ((UnitRuns.Surd.rat 2 1).prod (UnitRuns.Corner.p0.prod UnitRuns.Corner.p0)) ∧
+    ((UnitRuns.Surd.rat UnitRuns.Corner.C 1).prod UnitRuns.Corner.b2).lt UnitRuns.Corner.g
+UnitRuns.Corner.coercive (x y : Int) (hy : 0 < y) (lo : -y ≤ x) (hi : x ≤ y) :
+  UnitRuns.Corner.C = 9 ∧
+    0 < UnitRuns.Corner.M x y ∧ 6 * UnitRuns.Corner.M x y * (y - x) ≤ UnitRuns.Corner.C * UnitRuns.Corner.N x y
+UnitRuns.slack_diagonal (n : Nat) : UnitRuns.slackDiagonal n n = UnitRuns.A 3 2 n n
+UnitRuns.exact_diagonal (n : Nat) : UnitRuns.exactDiagonal n n = UnitRuns.E n n
+UnitRuns.signed_diagonal (exact : Bool) (n : Nat) (r : Int) :
+  UnitRuns.diagonalAt exact n (↑n + 2 * r) = UnitRuns.countAt exact n (↑n + 2 * r)
+UnitRuns.signed_exponent (n h q : Nat) (r : Int) (he : ↑h + 2 * ↑q = ↑n + 2 * r) : 3 * ↑n + ↑h + 2 * ↑q - 2 * r = 4 * ↑n
+UnitRuns.exact_odd_offset (n : Nat) (r : Int) : UnitRuns.countAt true n (↑n + 2 * r + 1) = 0
+UnitRuns.cumulative_odd_offset (n : Nat) (r : Int) :
+  UnitRuns.countAt false n (↑n + 2 * r + 1) = UnitRuns.countAt false n (↑n + 2 * r)
+'UnitRuns.LogSeries.Coeff.total_zero' depends on axioms: [propext, Quot.sound]
+'UnitRuns.LogSeries.Coeff.total_first' depends on axioms: [propext, Quot.sound]
+'UnitRuns.LogSeries.above_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.LogSeries.polynomial_top' depends on axioms: [propext, Quot.sound]
+'UnitRuns.LogSeries.finite_prefix' depends on axioms: [propext, Quot.sound]
+'UnitRuns.LogSeries.descend_column' depends on axioms: [propext, Quot.sound]
+'UnitRuns.LogSeries.propagate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.LogSeries.bounded_log_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.LogSeries.Beta.at_integer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.LogSeries.Beta.simple_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.LogSeries.choose_self' depends on axioms: [propext, Quot.sound]
+'UnitRuns.LogSeries.choose_next' depends on axioms: [propext, Quot.sound]
+'UnitRuns.LogSeries.Beta.zero_term' does not depend on any axioms
+'UnitRuns.LogSeries.Beta.loses_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.LogSeries.Beta.keeps_next' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.LogSeries.First.lower' depends on axioms: [propext, Quot.sound]
+'UnitRuns.LogSeries.First.mono' depends on axioms: [propext, Quot.sound]
+'UnitRuns.LogSeries.First.truncate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.LogSeries.First.early' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.LogSeries.First.delay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.LogSeries.Coeff.total_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.LogSeries.First.diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.LogSeries.First.survives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.LogSeries.quadratic_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.LogSeries.Leading.lower' depends on axioms: [propext, Quot.sound]
+'UnitRuns.LogSeries.Leading.early' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.LogSeries.Leading.mix_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.LogSeries.transformed_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.LogSeries.beta_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.LogSeries.beta_rational' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.LogSeries.geometric_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.LogSeries.geometric_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.LogSeries.cubic_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.LogSeries.find_record' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.LogSeries.triangular_zero' depends on axioms: [propext, Quot.sound]
+'UnitRuns.LogSeries.record_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.LogSeries.record_project' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.LogSeries.unbounded_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.EulerOp.act_minusIndex' depends on axioms: [propext]
+'UnitRuns.EulerOp.act_polynomial' depends on axioms: [propext, Quot.sound]
+'UnitRuns.EulerOp.act_transform' depends on axioms: [propext, Quot.sound]
+'_private.UnitRuns.0.UnitRuns.EulerOp.rec_missed' depends on axioms: [propext, Quot.sound]
+'_private.UnitRuns.0.UnitRuns.EulerOp.rec_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.EulerOp.transform_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.UnitRuns.0.UnitRuns.EulerOp.kill_zero' depends on axioms: [propext, Quot.sound]
+'_private.UnitRuns.0.UnitRuns.EulerOp.kill_high' depends on axioms: [propext, Quot.sound]
+'UnitRuns.EulerOp.kill_nonzero' depends on axioms: [propext, Quot.sound]
+'UnitRuns.EulerOp.homogeneous' depends on axioms: [propext, Quot.sound]
+'UnitRuns.prec_euler' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.UnitRuns.0.UnitRuns.Chart.value_plus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.UnitRuns.0.UnitRuns.Chart.value_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.UnitRuns.0.UnitRuns.Chart.run_merge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.UnitRuns.0.UnitRuns.Chart.run_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.UnitRuns.0.UnitRuns.Chart.run_up' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.UnitRuns.0.UnitRuns.Chart.run_move' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Chart.normalize_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.UnitRuns.0.UnitRuns.Chart.entry_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.UnitRuns.0.UnitRuns.Chart.value_zero' does not depend on any axioms
+'_private.UnitRuns.0.UnitRuns.Chart.run_zero' depends on axioms: [propext]
+'_private.UnitRuns.0.UnitRuns.Chart.largest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Chart.top_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Chart.Jet.order_X' depends on axioms: [propext, Quot.sound]
+'UnitRuns.Chart.Jet.jet_zero' depends on axioms: [propext, Quot.sound]
+'UnitRuns.Chart.Jet.X_on_top' depends on axioms: [propext, Quot.sound]
+'UnitRuns.Chart.Jet.eval_unitMul' depends on axioms: [propext]
+'UnitRuns.Chart.Jet.order_Q' depends on axioms: [propext, Quot.sound]
+'UnitRuns.Chart.Jet.eval_Q_next' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Chart.Jet.eval_Q_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Chart.Jet.row_order' depends on axioms: [propext, Quot.sound]
+'UnitRuns.Chart.Jet.row_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Chart.Jet.timesZ_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Chart.Jet.timesZ_order' depends on axioms: [propext]
+'UnitRuns.Chart.Jet.clearRows_order' depends on axioms: [propext, Quot.sound]
+'_private.UnitRuns.0.UnitRuns.Chart.Jet.value_snoc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Chart.Jet.clearRows_symbol' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Chart.Jet.clearRows_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Chart.Jet.poleX_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Chart.Jet.quotient_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Chart.Jet.coordinate_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.UnitRuns.0.UnitRuns.Chart.Jet.linear_plus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.UnitRuns.0.UnitRuns.Chart.Jet.linear_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.UnitRuns.0.UnitRuns.Chart.Jet.byPower_merge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.UnitRuns.0.UnitRuns.Chart.Jet.byPower_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.UnitRuns.0.UnitRuns.Chart.Jet.linear_var' depends on axioms: [propext]
+'UnitRuns.Chart.Jet.rows_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.UnitRuns.0.UnitRuns.Chart.Jet.linear_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Chart.Jet.primitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.UnitRuns.0.UnitRuns.Chart.Jet.partial_cons' depends on axioms: [propext]
+'_private.UnitRuns.0.UnitRuns.Chart.Jet.partial_full' depends on axioms: [propext, Quot.sound]
+'_private.UnitRuns.0.UnitRuns.Chart.Jet.row_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Chart.Jet.clearRows_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Chart.Jet.related_exists' depends on axioms: [propext]
+'UnitRuns.Chart.pullback' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Chart.Certificate.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Chart.prec_pullback' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Corner.p0_interval' does not depend on any axioms
+'UnitRuns.Corner.g_interval' does not depend on any axioms
+'UnitRuns.Corner.b2_interval' does not depend on any axioms
+'UnitRuns.Corner.margins' does not depend on any axioms
+'UnitRuns.Corner.roots' does not depend on any axioms
+'UnitRuns.Corner.symbol_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Corner.pair_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Corner.wall_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Corner.coercive_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Corner.coercive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Extract.origin' depends on axioms: [propext]
+'UnitRuns.Extract.roots_correct' depends on axioms: [propext]
+'UnitRuns.Extract.pEQ' depends on axioms: [propext]
+'UnitRuns.Extract.eEQ' depends on axioms: [propext]
+'UnitRuns.Extract.bEQ' depends on axioms: [propext]
+'UnitRuns.Extract.prow00' depends on axioms: [propext]
+'UnitRuns.Extract.prow01' depends on axioms: [propext]
+'UnitRuns.Extract.prow02' depends on axioms: [propext]
+'UnitRuns.Extract.prow03' depends on axioms: [propext]
+'UnitRuns.Extract.prow04' depends on axioms: [propext]
+'UnitRuns.Extract.prow05' depends on axioms: [propext]
+'UnitRuns.Extract.prow06' depends on axioms: [propext]
+'UnitRuns.Extract.prow07' depends on axioms: [propext]
+'UnitRuns.Extract.prow08' depends on axioms: [propext]
+'UnitRuns.Extract.prow09' depends on axioms: [propext]
+'UnitRuns.Extract.prow10' depends on axioms: [propext]
+'UnitRuns.Extract.prow11' depends on axioms: [propext]
+'UnitRuns.Extract.g_value' depends on axioms: [propext]
+'UnitRuns.Extract.brow00' depends on axioms: [propext]
+'UnitRuns.Extract.brow01' depends on axioms: [propext]
+'UnitRuns.Extract.brow02' depends on axioms: [propext]
+'UnitRuns.Extract.brow03' depends on axioms: [propext]
+'UnitRuns.Extract.brow04' depends on axioms: [propext]
+'UnitRuns.Extract.brow05' depends on axioms: [propext]
+'UnitRuns.Extract.brow06' depends on axioms: [propext]
+'UnitRuns.Extract.brow07' depends on axioms: [propext]
+'UnitRuns.Extract.brow08' depends on axioms: [propext]
+'UnitRuns.Extract.brow09' depends on axioms: [propext]
+'UnitRuns.Extract.brow10' depends on axioms: [propext]
+'UnitRuns.Extract.brow11' depends on axioms: [propext]
+'UnitRuns.Extract.b2_value' depends on axioms: [propext]
+'UnitRuns.Extract.computedP_eq' depends on axioms: [propext]
+'UnitRuns.Extract.computedG_eq' depends on axioms: [propext]
+'UnitRuns.Extract.computedB2_eq' depends on axioms: [propext]
+'UnitRuns.Extract.intervals' depends on axioms: [propext]
+'UnitRuns.Extract.strict_margins' depends on axioms: [propext]
+'_private.UnitRuns.0.UnitRuns.Extract.restorePhi' depends on axioms: [propext]
+'UnitRuns.Extract.common_symbol' depends on axioms: [propext]
+'UnitRuns.Extract.wall_cancellation' depends on axioms: [propext]
+'_private.UnitRuns.0.UnitRuns.pushLetter_clean' depends on axioms: [propext, Quot.sound]
+'UnitRuns.parse_clean' depends on axioms: [propext, Quot.sound]
+'_private.UnitRuns.0.UnitRuns.expand_pushLetter' depends on axioms: [propext]
+'UnitRuns.expand_parse' depends on axioms: [propext]
+'UnitRuns.parse_prefix' depends on axioms: [propext, Quot.sound]
+'UnitRuns.parse_expand' depends on axioms: [propext, Quot.sound]
+'UnitRuns.alphabet_mem' depends on axioms: [propext]
+'UnitRuns.alphabet_nodup' depends on axioms: [propext, Quot.sound]
+'UnitRuns.flat_length' depends on axioms: [propext]
+'UnitRuns.words_length' depends on axioms: [propext]
+'UnitRuns.words_nodup' depends on axioms: [propext, Quot.sound]
+'UnitRuns.words_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.full_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.selected_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.full_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.selected_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.subset_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.inject_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Diagonal.run_parity' depends on axioms: [propext, Quot.sound]
+'UnitRuns.Diagonal.parity' depends on axioms: [propext, Quot.sound]
+'UnitRuns.Diagonal.outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Diagonal.absent' does not depend on any axioms
+'UnitRuns.Diagonal.unique' depends on axioms: [propext]
+'UnitRuns.Diagonal.inner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Diagonal.sum_join' depends on axioms: [propext]
+'UnitRuns.Diagonal.split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.Diagonal.cumulative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.exact_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.exact_diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.slack_of_parity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.slack_shifted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.slack_diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.total_exponent' depends on axioms: [propext, Quot.sound]
+'UnitRuns.signed_diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.signed_exponent' depends on axioms: [propext, Quot.sound]
+'UnitRuns.signed_slack' depends on axioms: [propext, Quot.sound]
+'UnitRuns.signed_unique' depends on axioms: [propext, Quot.sound]
+'UnitRuns.exact_odd_offset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.consecutive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'UnitRuns.cumulative_odd_offset' depends on axioms: [propext, Classical.choice, Quot.sound]
+Verified all 184 axiom reports.

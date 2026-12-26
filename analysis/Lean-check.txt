@@ -1,0 +1,128 @@
+Lean (version 4.24.0, arm64-apple-darwin23.6.0, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+mathlib v4.24.0 f897ebcf72cd16f89ab4577d0c826cd14afaafc7
+2d91457c2a6192239ef6e279209bbcde5068b6c0942bdf45e99f25df21d6a64e  Saddle.lean
+def QuadraticIntegral.moment : ℝ → ℝ → ℕ → ℕ → ℝ :=
+fun a w p j => ∫ (y : ℝ) in -a..a, QuadraticIntegral.integrand w p j y
+def QuadraticIntegral.LP : ℕ → ℝ → (ℝ → ℝ) → Prop :=
+fun x x_1 x_2 =>
+  Nat.brecOn (motive := fun x => ℝ → (ℝ → ℝ) → Prop) x
+    (fun x f x_3 x_4 =>
+      (match (motive := (x : ℕ) → ℝ → (ℝ → ℝ) → Nat.below (motive := fun x => ℝ → (ℝ → ℝ) → Prop) x → Prop) x, x_3,
+          x_4 with
+        | 0, c, f => fun x => ∀ (x : ℝ), f x = c
+        | n.succ, c, f => fun x => ∃ d g, x.1 d g ∧ ∀ (x : ℝ), f x = c * x ^ (n + 1) + g x)
+        f)
+    x_1 x_2
+inductive QuadraticIntegral.EP : (ℝ → ℝ) → Prop
+number of parameters: 0
+constructors:
+QuadraticIntegral.EP.term : ∀ (n : ℕ) (a : ℝ), QuadraticIntegral.EP fun t => a * t ^ (2 * n)
+QuadraticIntegral.EP.add : ∀ {p q : ℝ → ℝ},
+  QuadraticIntegral.EP p → QuadraticIntegral.EP q → QuadraticIntegral.EP fun t => p t + q t
+def QuadraticIntegral.Reg : ℕ → (ℝ → ℝ) → Prop :=
+fun N f => ∃ P, QuadraticIntegral.EP P ∧ ∃ C, 0 ≤ C ∧ ∀ᶠ (t : ℝ) in 𝓝[>] 0, |f t - P t| ≤ C * t ^ (2 * N)
+def QuadraticIntegral.Rep : ℕ → ℕ → ℝ → (ℝ → ℝ) → Prop :=
+fun p j c f =>
+  ∃ Q,
+    QuadraticIntegral.LP j c Q ∧
+      ∀ (N : ℕ), QuadraticIntegral.Reg (N + 1) fun t => f t - t ^ (2 * p + 1) * Q (Real.log t)
+def QuadraticIntegral.lead : ℕ → ℕ → ℝ :=
+fun p j => (↑j + 1) * 2 ^ j * (QuadraticIntegral.logWeight p * (Real.pi / 2))
+QuadraticIntegral.first_moment {w : ℝ} (a : ℝ) (hw : 0 < w) (j : ℕ) :
+  QuadraticIntegral.moment a w 0 (j + 1) + 2 * (↑j + 1) * QuadraticIntegral.moment a w 0 j -
+      2 * (↑j + 1) * w * QuadraticIntegral.inner a w j =
+    2 * a * QuadraticIntegral.integrand w 0 (j + 1) a
+QuadraticIntegral.next_moment {w : ℝ} (a : ℝ) (hw : 0 < w) (p j : ℕ) :
+  (2 * ↑p + 3) * QuadraticIntegral.moment a w (p + 1) j + 2 * ↑j * QuadraticIntegral.moment a w (p + 1) (j - 1) -
+        2 * (↑p + 1) * w * QuadraticIntegral.moment a w p j -
+      2 * ↑j * w * QuadraticIntegral.moment a w p (j - 1) =
+    2 * a * QuadraticIntegral.integrand w (p + 1) j a
+QuadraticIntegral.single_log (t : ℝ) (ht : 0 < t) (p : ℕ) :
+  QuadraticIntegral.moment 1 (t ^ 2) p 1 =
+    QuadraticIntegral.regular p (t ^ 2) + QuadraticIntegral.logWeight p * t ^ (2 * p + 1) * Real.arctan (1 / t)
+QuadraticIntegral.log_limit (p : ℕ) :
+  Tendsto (fun t => (QuadraticIntegral.moment 1 (t ^ 2) p 1 - QuadraticIntegral.regular p (t ^ 2)) / t ^ (2 * p + 1))
+    (𝓝[>] 0) (𝓝 (QuadraticIntegral.logWeight p * (Real.pi / 2)))
+QuadraticIntegral.moment_ode_succ (j : ℕ) (t : ℝ) (ht : 0 < t) :
+  QuadraticIntegral.moment 1 (t ^ 2) 0 (j + 1) - t * deriv (fun x => QuadraticIntegral.moment 1 (x ^ 2) 0 (j + 1)) t =
+    2 * Real.log (1 + t ^ 2) ^ (j + 1) - 2 * (↑j + 1) * QuadraticIntegral.moment 1 (t ^ 2) 0 j
+QuadraticIntegral.extend_rem (f : ℝ → ℝ) (N : ℕ) (C : ℝ) (hC : 0 ≤ C)
+  (h : ∀ᶠ (t : ℝ) in 𝓝[>] 0, ∃ d, HasDerivAt f d t ∧ |d| ≤ C * t ^ N) :
+  ∃ a, ∀ᶠ (t : ℝ) in 𝓝[>] 0, |f t - a| ≤ C * t ^ (N + 1)
+QuadraticIntegral.Reg.euler {N : ℕ} {f g : ℝ → ℝ} (hg : QuadraticIntegral.Reg (N + 1) g)
+  (hd : ∀ (t : ℝ), 0 < t → HasDerivAt f ((f t - g t) / t) t) : ∃ a, QuadraticIntegral.Reg (N + 1) fun t => f t - t * a
+QuadraticIntegral.all_logs (p j : ℕ) :
+  QuadraticIntegral.Rep p j (QuadraticIntegral.lead p j) (QuadraticIntegral.M p (j + 1))
+QuadraticIntegral.lead_pos (p j : ℕ) : 0 < QuadraticIntegral.lead p j
+QuadraticIntegral.leading_limit (p j : ℕ) :
+  ∃ P,
+    QuadraticIntegral.EP P ∧
+      Tendsto (fun t => (QuadraticIntegral.moment 1 (t ^ 2) p (j + 1) - P t) / (t ^ (2 * p + 1) * Real.log t ^ j))
+        (𝓝[>] 0) (𝓝 (QuadraticIntegral.lead p j))
+'QuadraticIntegral.positive_argument' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.continuous_integrand' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.continuous_inner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.deriv_argument' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.first_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.next_derivative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.integrand_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.first_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.next_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.inner_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.first_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.logWeight_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.moment_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.single_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.evenPart_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.regular_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.log_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.log_limit_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.EP.const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.EP.scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.EP.sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.Reg.congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.Reg.add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.Reg.scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.Reg.sq_more' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.Reg.sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.Reg.const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.Reg.analytic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.EP.solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.EP.integrate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.Reg.atan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.extend_rem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.Reg.euler' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.EP.split_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.Reg.down' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.Reg.linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.euler_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.LP.const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.LP.raise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.LP.add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.LP.scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.LP.const_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.LP.shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.LP.monomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.LP.antideriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.LP.leading' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Saddle.0.QuadraticIntegral.slope_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'_private.Saddle.0.QuadraticIntegral.slope_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.moment_deriv_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.moment_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.moment_ode_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.moment_ode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.lead_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.first_rep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.zero_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.zero_rep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.Rep.add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.Rep.scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.Rep.sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.Rep.raise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.Rep.congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.Rep.reg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.even_analytic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.lower_rep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.all_logs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuadraticIntegral.leading_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Verified all 66 axiom reports.
